@@ -38,8 +38,8 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#070D1F');
-    scene.fog = new THREE.FogExp2('#0B1736', 0.032);
+    scene.background = new THREE.Color('#09050B');
+    scene.fog = new THREE.FogExp2('#260711', 0.038);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.2, 100);
     camera.position.set(0, 2.05, 6.4);
@@ -50,12 +50,12 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
     scene.environment = envRt.texture;
     scene.environmentIntensity = 0.85;
 
-    scene.add(new THREE.HemisphereLight('#E0F2FE', '#1E1B4B', 1.15));
-    const keyLight = new THREE.DirectionalLight('#FFFBEB', 2.2);
+    scene.add(new THREE.HemisphereLight('#FFE4E6', '#16060B', 1.2));
+    const keyLight = new THREE.DirectionalLight('#FFF1F2', 2.3);
     keyLight.position.set(4, 9, 6);
     scene.add(keyLight);
 
-    const auraLight = new THREE.PointLight('#38BDF8', 9, 14);
+    const auraLight = new THREE.PointLight('#FF1744', 11, 15);
     auraLight.position.set(0, 1.8, 2.2);
     scene.add(auraLight);
 
@@ -69,7 +69,7 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
 
     const glowRing = new THREE.Mesh(
       new THREE.RingGeometry(1.55, 1.78, 40),
-      new THREE.MeshBasicMaterial({ color: '#38BDF8', side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: '#FF1744', side: THREE.DoubleSide })
     );
     glowRing.rotation.x = -Math.PI / 2;
     glowRing.position.y = 0.02;
@@ -81,7 +81,7 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
       const r = new THREE.Mesh(
         new THREE.TorusGeometry(0.95 + i * 0.16, 0.045, 8, 28),
         new THREE.MeshBasicMaterial({
-          color: i === 1 ? '#EF4444' : '#38BDF8',
+          color: '#FF1744',
           transparent: true,
           opacity: 0.82,
         })
@@ -101,6 +101,7 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
     let rafId = 0;
     let lastTs = performance.now();
     let elapsed = 0;
+    let activeCaption = '';
 
     const handleResize = () => {
       const w = Math.max(320, el.clientWidth);
@@ -126,15 +127,21 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
       if (!isTransformed) {
         fictor.root.rotation.y = Math.sin(elapsed * 1.4) * 0.45;
         animateCharacterRig(fictor, morphPhase > 1.0 ? 'Victory' : 'Idle', elapsed, dt);
-        setPhaseLabel('Fictor (Geng Arie) mengumpulkan energi...');
-        auraLight.color.set('#FACC15');
-        (glowRing.material as THREE.MeshBasicMaterial).color.set('#FACC15');
+        if (activeCaption !== 'SPIDERME: MENGUMPULKAN ENERGI') {
+          activeCaption = 'SPIDERME: MENGUMPULKAN ENERGI';
+          setPhaseLabel(activeCaption);
+        }
+        auraLight.color.set('#FF1744');
+        (glowRing.material as THREE.MeshBasicMaterial).color.set('#FF1744');
       } else {
         spiderme.root.rotation.y = Math.sin(elapsed * 1.6) * 0.45;
         animateCharacterRig(spiderme, morphPhase > 2.5 ? 'WebShot' : 'Victory', elapsed, dt);
-        setPhaseLabel('Berubah Jadi Spiderme Merah-Biru!');
-        auraLight.color.set('#EF4444');
-        (glowRing.material as THREE.MeshBasicMaterial).color.set('#EF4444');
+        if (activeCaption !== 'SPIDERME MERAH-HITAM SIAP BERAKSI!') {
+          activeCaption = 'SPIDERME MERAH-HITAM SIAP BERAKSI!';
+          setPhaseLabel(activeCaption);
+        }
+        auraLight.color.set('#FF1744');
+        (glowRing.material as THREE.MeshBasicMaterial).color.set('#FF1744');
       }
 
       energyRings.forEach((ringMesh, idx) => {
@@ -217,9 +224,10 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
   return (
     <div
       onPointerDown={unlockThemeSong}
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#070D1F] text-white select-none"
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#09050B] text-white select-none"
     >
       <div ref={stageRef} className="absolute inset-0 h-full w-full" />
+      <div aria-hidden="true" className="loading-smoke pointer-events-none absolute inset-0 z-[1]" />
 
       {/* Top Header */}
       <div className="hud-safe-modal pointer-events-none relative z-10 flex items-start justify-between bg-gradient-to-b from-slate-950/90 via-slate-950/40 to-transparent pb-4">
@@ -233,8 +241,8 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
             <h1 className="font-display truncate text-lg font-black tracking-tight text-white sm:text-2xl">
               SPIDERME <span className="text-red-400">3D</span>
             </h1>
-            <p className="truncate text-[10px] font-bold uppercase tracking-wider text-sky-300 sm:text-xs">
-              Menyiapkan Open World Kota 3D
+            <p className="truncate text-[10px] font-bold uppercase tracking-wider text-red-300 sm:text-xs">
+              MEMUAT KOTA SPIDERME
             </p>
           </div>
         </div>
@@ -272,7 +280,7 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
         <div className="mx-auto max-w-xl px-2">
           <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
             <span className="flex min-w-0 items-center gap-1.5 truncate font-bold text-amber-200">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-red-400" />
               <span className="truncate">{phaseLabel}</span>
             </span>
             <span className="font-mono-num shrink-0 font-black text-sky-400">
@@ -281,7 +289,7 @@ export function LoadingScreen({ onReady }: LoadingScreenProps) {
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-900 ring-1 ring-white/20">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-sky-400 via-amber-400 to-red-500 transition-all duration-100"
+              className="h-full rounded-full bg-gradient-to-r from-red-700 via-red-500 to-rose-200 transition-all duration-100"
               style={{ width: `${progress}%` }}
             />
           </div>
